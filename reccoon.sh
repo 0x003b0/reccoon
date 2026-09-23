@@ -11,6 +11,7 @@ BOLD='\033[1m'
 CYAN='\033[0;36m'
 BOLD_CYAN='\033[1;36m'
 BOLD_WHITE='\033[1;37m'
+MAGENTA='\033[1;35m'
 GRAY='\033[0;90m'
 WHITE='\033[0;37m'
 YELLOW='\033[38;5;220m'
@@ -256,9 +257,9 @@ fi
 # ------------------------------------------------------------------------------------------------------------------
 echo "[*] Merging and cleaning subdomains..."
 
-FINAL_OUTPUT="$DIR_TARGET/all-subdomains_${CLIENTE}.txt"
-cat "$DIR_TARGET"/*-report.txt 2>/dev/null | sort -u > "$FINAL_OUTPUT"
-TOTAL_SUBS=$(wc -l < "$FINAL_OUTPUT")
+FINAL_OUTPUT_SUBDOMAINS="$DIR_TARGET/all-subdomains_${CLIENTE}.txt"
+cat "$DIR_TARGET"/*-report.txt 2>/dev/null | sort -u > "$FINAL_OUTPUT_SUBDOMAINS"
+TOTAL_SUBS=$(wc -l < "$FINAL_OUTPUT_SUBDOMAINS")
 
 # Spostamento dei singoli file prodotti dai tool in "sources"
 DIR_SOURCES="$DIR_TARGET/sources"
@@ -266,6 +267,96 @@ mkdir -p "$DIR_SOURCES"
 mv "$DIR_TARGET"/*-report.txt "$DIR_SOURCES/" 2>/dev/null
 [ -f "$RESOLVERS_VALID" ] && mv "$RESOLVERS_VALID" "$DIR_SOURCES/" 2>/dev/null
 
-echo -e "${CYAN}[+] Output saved to: $FINAL_OUTPUT${NC}"
+echo -e "${CYAN}[+] Subdomains output saved to: $FINAL_OUTPUT_SUBDOMAINS${NC}"
 echo "[+] Total subdomains identified: $TOTAL_SUBS"
 
+# ------------------------------------------------------------------------------------------------------------------
+# Richiede all'utente se vuole effettuare la scansione delle porte sui sottodimini trovati:
+# - Si --> esegue naabu --> esegue httpx
+# - No --> esegue httpx
+# ------------------------------------------------------------------------------------------------------------------
+echo ""
+while true; do
+    read -rp "$(echo -e "${MAGENTA}[?] Do you want to run a port scan on the discovered subdomains? [y/N]: ${NC}")" CHOICE
+    case "$CHOICE" in
+        [yY]|[yY][eE][sS])
+            RUN_NAABU=true
+            echo -e "${GREEN}[+] Port scanning enabled.${NC}\n"
+            break
+            ;;
+        [nN]|[nN][oO]|"")
+            RUN_NAABU=false
+            echo -e "${YELLOW}[*] Port scanning skipped.${NC}\n"
+            break
+            ;;
+        *)
+            echo -e "${RED}[-] Invalid input. Please enter 'y' or 'n'.${NC}"
+            ;;
+    esac
+done
+
+# Variable to track input file for HTTPX
+HTTPX_INPUT_FILE="$FINAL_OUTPUT_SUBDOMAINS"
+# ------------------------------------------------------------------------------------------------------------------
+# Naabu
+# ------------------------------------------------------------------------------------------------------------------
+# naabu -l 20260923_test1/recon/subdomains/all-subdomains_test1.txt -tp full -nmap-cli 'nmap -sS -sV --version-all' -o naabu-nmap-report-subdomains.txt -c 50
+# oppure senza nmap
+# naabu -l 20260923_test1/recon/subdomains/all-subdomains_test1.txt -tp full -o naabu-nmap-report-subdomains.txt -c 50
+
+
+## TODO: IMPLEMENTARE ANCHE NMAP CON Naabu (per ora ok cosi)
+if [ "$RUN_NAABU" = true ]; then
+    DIR_TARGET_PORTS="${DATA}_${CLIENTE}/recon/port-scanning"
+    FINAL_OUTPUT_PORTS="$DIR_TARGET_PORTS/open-ports_${CLIENTE}.txt"
+
+    if ! mkdir -p "$DIR_TARGET_PORTS"; then
+        echo -e "${RED}[-] Error: Failed to create directory $DIR_TARGET_PORTS${NC}" >&2
+        exit 1
+    fi
+
+    echo "[*] Launching port scanning tool..."
+
+    # Esecuzione in background
+    naabu -l "$FINAL_OUTPUT_SUBDOMAINS" -tp full -o "$FINAL_OUTPUT_PORTS" -c 50 > /dev/null 2>&1 &
+    PID_NAABU=$!
+
+    show_spinner $PID_NAABU "Port scanning in progress..."
+
+    echo -e "${GREEN}[+] Port scanning completed successfully.${NC}"
+    echo -e "${CYAN}[+] Ports output saved to: $FINAL_OUTPUT_PORTS${NC}\n"
+
+    # Se Naabu ha trovato delle porte ed il file non e' vuoto, usa questo come input per HTTPX
+    if [ -s "$FINAL_OUTPUT_PORTS" ]; then
+        HTTPX_INPUT_FILE="$FINAL_OUTPUT_PORTS"
+    else
+        echo -e "${YELLOW}[!] Warning: No open ports were identified during scan. Passing "$FINAL_OUTPUT_SUBDOMAINS" to the HTTP probing tool.${NC}\n"
+    fi
+fi
+# ------------------------------------------------------------------------------------------------------------------
+# Probing HTTP
+# ------------------------------------------------------------------------------------------------------------------
+#httpx-toolkit -l "$FINAL_OUTPUT_PORTS" -sc -cl -ct -title -cdn -ip -td -favicon > "$FINAL_OUTPUT_HTTP_PROBING"
+
+DIR_TARGET_HTTP_PROBING="${DATA}_${CLIENTE}/recon/http-probing"
+FINAL_OUTPUT_HTTP_PROBING="$DIR_TARGET_HTTP_PROBING/http-probing_${CLIENTE}.txt"
+
+if ! mkdir -p "$DIR_TARGET_HTTP_PROBING"; then
+    echo -e "${RED}[-] Error: Failed to create directory $DIR_TARGET_HTTP_PROBING${NC}" >&2
+    exit 1
+fi
+
+echo "[*] Launching HTTP probing tool..."
+
+# Esecuzione in background diretta su file di output
+# -status-code -content-length -content-type -title -cdn -ip -tech-detect
+httpx-toolkit -l "$HTTPX_INPUT_FILE" -sc -cl -ct -title -cdn -ip -td -favicon > "$FINAL_OUTPUT_HTTP_PROBING" > /dev/null 2>&1 &
+PID_HTTPX=$!
+
+show_spinner $PID_HTTPX "HTTP probing in progress..."
+
+echo -e "${GREEN}[+] HTTP probing completed successfully.${NC}"
+echo -e "${CYAN}[+] Probing output saved to: $FINAL_OUTPUT_HTTP_PROBING${NC}\n"
+
+#TODO: DIVIDERE LE CARTELLE DENTRO la cartella http-probing in STATUS-CODE
+#TODO: LEVARE IL NOME DELLA CARTELLA IN WORKSPACE SOTTO IL LOGO E METTERE QUELLA GENERALE /recon
