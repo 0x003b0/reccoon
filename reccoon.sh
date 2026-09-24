@@ -33,6 +33,7 @@ fi
 DOMAIN="$2"
 DATA=$(date +%Y%m%d)
 BASE_DIR="${DATA}_${CLIENTE}"
+DIR_RECON="${DATA}_${CLIENTE}/recon"
 DIR_TARGET="${DATA}_${CLIENTE}/recon/subdomains"
 
 if [ -d "$BASE_DIR" ]; then
@@ -102,7 +103,7 @@ ASCII_LEN=$(get_vis_len "$ASCII_L1")
 MAX_VAL_LEN=${#CLIENTE}
 [ ${#DOMAIN} -gt $MAX_VAL_LEN ] && MAX_VAL_LEN=${#DOMAIN}
 [ ${#WORDLIST} -gt $MAX_VAL_LEN ] && MAX_VAL_LEN=${#WORDLIST}
-[ ${#DIR_TARGET} -gt $MAX_VAL_LEN ] && MAX_VAL_LEN=${#DIR_TARGET}
+[ ${#DIR_RECON} -gt $MAX_VAL_LEN ] && MAX_VAL_LEN=${#DIR_RECON}
 
 FIELD_REQ_WIDTH=$((16 + MAX_VAL_LEN))
 
@@ -169,7 +170,7 @@ echo -e "${BOLD_CYAN}├${BORDER_LINE}┤${NC}"
 print_row "  ${BOLD_CYAN}▸ COMPANY   ${NC}: ${WHITE}${CLIENTE}${NC}" $(( 16 + ${#CLIENTE} ))
 print_row "  ${BOLD_CYAN}▸ TARGET    ${NC}: ${WHITE}${DOMAIN}${NC}" $(( 16 + ${#DOMAIN} ))
 print_row "  ${BOLD_CYAN}▸ WORDLIST  ${NC}: ${GRAY}${WORDLIST}${NC}" $(( 16 + ${#WORDLIST} ))
-print_row "  ${BOLD_CYAN}▸ WORKSPACE ${NC}: ${WHITE}${DIR_TARGET}${NC}" $(( 16 + ${#DIR_TARGET} ))
+print_row "  ${BOLD_CYAN}▸ WORKSPACE ${NC}: ${WHITE}${DIR_RECON}${NC}" $(( 16 + ${#DIR_RECON} ))
 echo -e "${BOLD_CYAN}└${BORDER_LINE}┘${NC}\n"
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -350,13 +351,33 @@ echo "[*] Launching HTTP probing tool..."
 
 # Esecuzione in background diretta su file di output
 # -status-code -content-length -content-type -title -cdn -ip -tech-detect
-httpx-toolkit -l "$HTTPX_INPUT_FILE" -sc -cl -ct -title -cdn -ip -td -favicon > "$FINAL_OUTPUT_HTTP_PROBING" > /dev/null 2>&1 &
+httpx-toolkit -l "$HTTPX_INPUT_FILE" -sc -cl -ct -title -cdn -ip -td -favicon -o "$FINAL_OUTPUT_HTTP_PROBING" > /dev/null 2>&1 &
 PID_HTTPX=$!
 
 show_spinner $PID_HTTPX "HTTP probing in progress..."
 
 echo -e "${GREEN}[+] HTTP probing completed successfully.${NC}"
-echo -e "${CYAN}[+] Probing output saved to: $FINAL_OUTPUT_HTTP_PROBING${NC}\n"
+echo -e "${CYAN}[+] Probing output saved to: $FINAL_OUTPUT_HTTP_PROBING${NC}"
 
-#TODO: DIVIDERE LE CARTELLE DENTRO la cartella http-probing in STATUS-CODE
-#TODO: LEVARE IL NOME DELLA CARTELLA IN WORKSPACE SOTTO IL LOGO E METTERE QUELLA GENERALE /recon
+# Organizzazione in base agli status-code
+if [ -s "$FINAL_OUTPUT_HTTP_PROBING" ]; then
+    echo "[*] Sorting results into status code directories..."
+
+    # Estrae il contenuto della PRIMA parentesi quadra ($2 spezzando su '[')
+    STATUS_CODES=$(awk -F'[' '{print $2}' "$FINAL_OUTPUT_HTTP_PROBING" | awk -F']' '{print $1}' | grep -E '^[0-9]{3}$' | sort -u)
+
+    for code in $STATUS_CODES; do
+        CODE_DIR="$DIR_TARGET_HTTP_PROBING/$code"
+        mkdir -p "$CODE_DIR"
+        
+        # Isola solo le righe dove lo status code si trova nella PRIMA parentesi quadra
+        awk -F'[' -v c="$code]" '$2 ~ "^"c' "$FINAL_OUTPUT_HTTP_PROBING" > "$CODE_DIR/${code}_hosts.txt"
+    done
+
+    echo -e "[+] Status code sorting completed.$\n"
+fi
+
+
+
+#TODO: sanificare input primo argomento perchè se fornisco "test 1!!!!" mi scrive "test1clearclear"
+#TODO: implementare funzionalità OUTOFSCOPE.
