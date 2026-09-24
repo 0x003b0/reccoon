@@ -3,7 +3,7 @@
 
 L'obiettivo dello script è eliminare la frammentazione tipica della fase di ricognizione: orchestra un'intera suite di tool open source in un'unica pipeline esecutiva, riducendo gli interventi manuali e organizzando la raccolta delle informazioni in uno workspace pulito e ordinato.
 
-![Reccoon Preview](img/reccoon.png)
+![Subdomain Enumeration Preview](img/reccoon.png)
 
 
 ## 📌 Indice
@@ -118,34 +118,35 @@ Lo script crea una root directory con formato `AAAAMMGG_<company-name>`. All'int
 
 ```bash
 YYYYMMDD_<company-name>/
-└── recon/
-    ├── subdomains/
-    |   ├── all-subdomains_<nome-target>.txt   
-    |   └── sources/                           
-    |       ├── assetfinder-report.txt
-    |       ├── findomain-report.txt
-    |       ├── puredns-report.txt
-    |       ├── resolvers.txt
-    |       ├── shuffledns-report.txt
-    |       └── subfinder-report.txt
-    ├── port-scanning/
-    |   └── open-ports_<nome-target>.txt   
-    └── http-probing/
-        ├── http-probing_<nome-target>.txt 
-        └── status-codes/                          
-            ├── <status-code>_hosts.txt
-            ├── <status-code>_hosts.txt
-            ├── .
-            ├── .
-            ├── .
-            └── <status-code>_hosts.txt
+└── 📁 recon/
+    ├── 📁 subdomains/
+    │   ├── 📄 all-subdomains_<nome-target>.txt
+    │   └── 📁 sources/
+    │       ├── 📄 assetfinder-report.txt
+    │       ├── 📄 findomain-report.txt
+    │       ├── 📄 puredns-report.txt
+    │       ├── 📄 resolvers.txt
+    │       ├── 📄 shuffledns-report.txt
+    │       └── 📄 subfinder-report.txt
+    ├── 📁 port-scanning/
+    │   └── 📄 open-ports_<nome-target>.txt
+    └── 📁 http-probing/
+        ├── 📄 http-probing_<nome-target>.txt
+        ├── 📁 200/
+        │   └── 📄 200_hosts.txt
+        ├── 📁 301/
+        │   └── 📄 301_hosts.txt
+        ├── 📁 404/
+        │   └── 📄 404_hosts.txt
+        └── 📁 <status-code>/
+            └── 📄 <status-code>_hosts.txt
 ```
 
 ### Esempio:
 Di seguito viene mostrata un'esecuzione dello script sul target [pentest-ground](https://pentest-ground.com/) (ambiente creato appositamente per svolgere attività di penetration testing autorizzate):
 
 
-![Subdomain Enumeration Preview](img/subdomain-enum-example.jpg)
+![Reccoon example Preview](img/example-reccoon.png)
 
 ## Autore
 - **GitHub:** [@0x003b0](https://github.com/0x003b0)
