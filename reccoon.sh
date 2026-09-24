@@ -374,7 +374,7 @@ if [ -s "$FINAL_OUTPUT_HTTP_PROBING" ]; then
         awk -F'[' -v c="$code]" '$2 ~ "^"c' "$FINAL_OUTPUT_HTTP_PROBING" > "$CODE_DIR/${code}_hosts.txt"
     done
 
-    echo -e "[+] Status code sorting completed.$\n"
+    echo -e "[+] Status code sorting completed.\n"
 fi
 
 
