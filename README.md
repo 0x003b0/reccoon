@@ -1,12 +1,10 @@
 # RECCOON
+**RECCOON** è uno script di **Reconnaissance** sviluppato in Bash, progettato per automatizzare e velocizzare le fasi iniziali di un'attività di Penetration Testing. 
 
-[![Bash](https://img.shields.io/badge/Language-Bash-blue.svg)](https://www.gnu.org/software/bash/)
-[![Reconnaissance Tool](https://img.shields.io/badge/Topic-Reconnaissance-red.svg)](https://github.com/topics/reconnaissance-tool)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+L'obiettivo dello script è eliminare la frammentazione tipica della fase di ricognizione: orchestra un'intera suite di tool open source in un'unica pipeline esecutiva, riducendo gli interventi manuali e organizzando la raccolta delle informazioni in uno workspace pulito e ordinato.
 
-Uno script Bash automatizzato !!!!!<<per l'enumerazione passiva e attiva dei sottodomini. Esegue molteplici tool in parallelo, gestisce il recupero e la validazione dei resolver DNS in tempo reale e organizza l'output in un workspace dedicato per ciascun target<<<<<.
+![Reccoon Preview](img/reccoon.png)
 
-![Subdomain Enumeration Preview](img/subdomain-enum.JPG)
 
 ## 📌 Indice
 
@@ -18,12 +16,14 @@ Uno script Bash automatizzato !!!!!<<per l'enumerazione passiva e attiva dei sot
 - [Autore](#autore)
 
 ## Caratteristiche principali
-- **Enumerazione Passiva Multithreaded:** Esecuzione parallela di `subfinder`, `findomain` e `assetfinder`.
-- **Resolver DNS Aggiornati:** Download automatico della lista resolver da *Trickest* e validazione in tempo reale tramite `resolvalid`.
-- **Enumerazione Attiva (Bruteforce):** Esecuzione parallela di `puredns` e `shuffledns` previa verifica e sanificazione dei resolver DNS.
-- **Deduplicazione e Workspace Organizzato:** Aggregazione dei risultati finali, pulizia dei duplicati e archiviazione ordinata dei report intermedi all'interno di una directory generata con data e nome del target.
-- **Scansione porte**
-- **Probing HTTP dei sottodomini**
+
+- **Enumerazione Passiva:** Esecuzione parallela di `subfinder`, `findomain` e `assetfinder`.
+- **Resolver DNS Aggiornati:** Download della lista resolver da *Trickest* e validazione in tempo reale tramite `resolvalid`.
+- **Enumerazione Attiva:** Esecuzione parallela di `puredns` e `shuffledns` previa verifica e sanificazione dei resolver DNS.
+- **Port Scanning (Opzionale):** Scansione delle porte sui sottodomini trovati mediante `naabu`.
+- **HTTP Probing & Tech Fingerprinting:** Interrogazione con `httpx`/`httpx-toolkit` per l'estrazione di Status Code, Content-Length, Content-Type, Page Title, indirizzi IP, Favicon hash e rilevamento dello stack tecnologico.
+- **Parsing e Categorizzazione degli Status Code:** Isolamento e smistamento degli host in sotto-directory dedicate (es. `/200`, `/301`, `/403`, `/404`).
+- **Deduplicazione e Workspace Organizzato:** Eliminazione dei record duplicati e archiviazione strutturata all'interno di una directory dedicata con data e nome del target.
 
 > [!NOTE]
 > #### Cos'è un Resolver DNS?
@@ -55,8 +55,8 @@ Per utilizzare questo script è necessario disporre di un ambiente Linux con i s
 - [resolvalid](https://github.com/vortexau/resolvalid)
 - [puredns](https://github.com/d3mondev/puredns)
 - [shuffledns](https://github.com/projectdiscovery/shuffledns)
-- [naabu]
-- [httpx] 
+- [naabu](https://github.com/projectdiscovery/naabu)
+- [httpx](https://github.com/projectdiscovery/httpx)
 
 ### 3. Wordlist
 Se non viene fornita una wordlist tramite argomento, lo script ricerca automaticamente il file `subdomains-top1million-110000.txt` (dalla suite [SecLists](https://github.com/danielmiessler/SecLists)) nei seguenti percorsi standard:
@@ -69,32 +69,29 @@ Se non viene fornita una wordlist tramite argomento, lo script ricerca automatic
 Copia ed esegui questo comando nel terminale per effetturare un controllo completo su tutti i tool e utility richieste dallo script:
 
 ```bash
-{ echo ""; [ "${BASH_VERSINFO[0]}" -ge 4 ] && printf "%-16s \033[0;32m[OK]\033[0m (v%s)\n" "bash (>= 4.2):" "${BASH_VERSION%%-*}" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "bash (>= 4.2):"; for cmd in subfinder findomain assetfinder resolvalid puredns shuffledns curl; do command -v "$cmd" >/dev/null 2>&1 && printf "%-16s \033[0;32m[OK]\033[0m\n" "$cmd:" || printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "$cmd:"; done; { [ -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f /usr/share/wordlists/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f "$HOME/seclists/Discovery/DNS/subdomains-top1million-110000.txt" ]; } && printf "%-16s \033[0;32m[OK]\033[0m\n" "wordlist:" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "wordlist:"; }
-
-
-DA INSERIRE ANCHE CONTROLLO DI NAABU e HTTPX
+{ echo ""; [ "${BASH_VERSINFO[0]}" -ge 4 ] && printf "%-16s \033[0;32m[OK]\033[0m (v%s)\n" "bash (>= 4.2):" "${BASH_VERSION%%-*}" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "bash (>= 4.2):"; for cmd in subfinder findomain assetfinder resolvalid puredns shuffledns naabu curl; do command -v "$cmd" >/dev/null 2>&1 && printf "%-16s \033[0;32m[OK]\033[0m\n" "$cmd:" || printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "$cmd:"; done; if command -v httpx-toolkit >/dev/null 2>&1; then printf "%-16s \033[0;32m[OK]\033[0m (httpx-toolkit)\n" "httpx:"; elif command -v httpx >/dev/null 2>&1; then printf "%-16s \033[0;32m[OK]\033[0m (httpx)\n" "httpx:"; else printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "httpx:"; fi; { [ -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f /usr/share/wordlists/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f "$HOME/seclists/Discovery/DNS/subdomains-top1million-110000.txt" ]; } && printf "%-16s \033[0;32m[OK]\033[0m\n" "wordlist:" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "wordlist:"; }
 ```
 
 ## Installazione
 
 1. Clona il repository o scarica lo script sul tuo sistema:
    ```bash
-   git clone [https://github.com/tuo-username/subdomain-enum.git](https://github.com/tuo-username/subdomain-enum.git)
-   cd subdomain-enum
+   git clone [https://github.com/tuo-username/subdomain-enum.git](https://github.com/tuo-username/reccoon.git)
+   cd reccoon
     ```
 2. Rendi lo script eseguibile
    ```bash
-   chmod +x subdomain-enum.sh
+   chmod +x reccoon.sh
    ```
 3. (Opzionale) Sposta lo script nel PATH di sistema per invocarlo da qualsiasi directory
     ```bash
-    sudo mv subdomain-enum.sh /usr/local/bin/subdomain-enum
+    sudo mv reccoon.sh /usr/local/bin/reccoon
     ```
 
 ## Usage
 
 ```bash
-./subdomain-enum.sh "<company-name>" <domain-target> [wordlist]
+./reccoon.sh "<company-name>" <domain-target> [wordlist]
 ```
 
 ### Parametri
@@ -108,33 +105,40 @@ DA INSERIRE ANCHE CONTROLLO DI NAABU e HTTPX
 ### Esempi d'uso:
 Esecuzione base con wordlist di default:
 ```bash
-./subdomain-enum.sh "example test" example.com
+./reccoon.sh "example test" example.com
 ``` 
 Esecuzione con wordlist personalizzata:
 ```bash
-./subdomain-enum.sh "example test" example.com /usr/share/wordlists/user-wordlist.txt
+./reccoon.sh "example test" example.com /usr/share/wordlists/user-wordlist.txt
 ```
 
 ## Struttura del Workspace Generato
 
-Lo script crea una root directory con formato `AAAAMMGG_<company-name>`. All'interno vengono organizzati sia il file finale deduplicato che tutti i singoli report generati dai vari tool:
+Lo script crea una root directory con formato `AAAAMMGG_<company-name>`. All'interno vengono organizzati gli output come segue:
 
 ```bash
 YYYYMMDD_<company-name>/
 └── recon/
-    └── subdomains/
-        ├── all-subdomains_<nome-target>.txt   <-- Output finale unico e deduplicato
-        └── sources/                           <-- Report singoli e file di supporto
-            ├── assetfinder-report.txt
-            ├── findomain-report.txt
-            ├── puredns-report.txt
-            ├── resolvers.txt
-            ├── shuffledns-report.txt
-            └── subfinder-report.txt
-
-
-
-            QUI DOVREBBE GENERARE ANCHE CARTELLA "ports", "probing" allo stesso livello di "subdomains" e poi nella cartella /recon genera l'output finale 
+    ├── subdomains/
+    |   ├── all-subdomains_<nome-target>.txt   
+    |   └── sources/                           
+    |       ├── assetfinder-report.txt
+    |       ├── findomain-report.txt
+    |       ├── puredns-report.txt
+    |       ├── resolvers.txt
+    |       ├── shuffledns-report.txt
+    |       └── subfinder-report.txt
+    ├── port-scanning/
+    |   └── open-ports_<nome-target>.txt   
+    └── http-probing/
+        ├── http-probing_<nome-target>.txt 
+        └── status-codes/                          
+            ├── <status-code>_hosts.txt
+            ├── <status-code>_hosts.txt
+            ├── .
+            ├── .
+            ├── .
+            └── <status-code>_hosts.txt
 ```
 
 ### Esempio:
