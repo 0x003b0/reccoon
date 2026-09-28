@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # ==============================================================================
-# RECCOON SCRIPT
-# Usage: ./this-script-name.sh "<company-name>" <target-domain> [wordlist]
+# RECCOON
+# Usage: ./reccoon.sh "<company-name>" <target-domain> [wordlist]
 # ==============================================================================
 
 RED='\033[1;31m'
@@ -92,14 +92,12 @@ ASCII_L9="                                 ⠀⠀⠀⠀⠈⢿⣭⣉⣁⣤⠴⠾�
 ASCII_L10="                                                            "
 
 
-# Funzione per calcolare la larghezza VISIVA esatta dei caratteri Unicode
 get_vis_len() {
     echo -n "$1" | wc -m
 }
 
 ASCII_LEN=$(get_vis_len "$ASCII_L1")
 
-# Calcolo larghezza dinamica del Box
 MAX_VAL_LEN=${#CLIENTE}
 [ ${#DOMAIN} -gt $MAX_VAL_LEN ] && MAX_VAL_LEN=${#DOMAIN}
 [ ${#WORDLIST} -gt $MAX_VAL_LEN ] && MAX_VAL_LEN=${#WORDLIST}
@@ -113,7 +111,6 @@ INNER_WIDTH=$((INNER_WIDTH + 4))
 
 BORDER_LINE=$(printf '─'%.0s $(seq 1 $INNER_WIDTH))
 
-# Funzione per centrare il testo visivo nel box
 print_centered() {
     local formatted_text="$1"
     local raw_text="$2"
@@ -127,7 +124,6 @@ print_centered() {
     echo -e "${BOLD_CYAN}│${NC}${left_str}${formatted_text}${right_str}${BOLD_CYAN}│${NC}"
 }
 
-# Funzione per centrare righe con colorazione bicolore (Grigio per il sottotitolo + Bianco Grassetto per l'ASCII)
 print_centered_subtitle() {
     local raw_text="$1"
     local len=$(get_vis_len "$raw_text")
@@ -144,7 +140,6 @@ print_centered_subtitle() {
     echo -e "${BOLD_CYAN}│${NC}${left_str}${GRAY}${subtitle_part}${NC}${BOLD_WHITE}${ascii_part}${NC}${right_str}${BOLD_CYAN}│${NC}"
 }
 
-# Funzione per stampare le righe dei dati
 print_row() {
     local text="$1"
     local vis_len="$2"
@@ -154,7 +149,6 @@ print_row() {
     echo -e "${BOLD_CYAN}│${NC}${text}${pad}${BOLD_CYAN}│${NC}"
 }
 
-# Stampa Box completo con Logo Centrato e Spazio Inferiore
 echo -e "${BOLD_CYAN}┌${BORDER_LINE}┐${NC}"
 print_centered "${BOLD_WHITE}${ASCII_L1}${NC}" "$ASCII_L1"
 print_centered "${BOLD_WHITE}${ASCII_L2}${NC}" "$ASCII_L2"
@@ -296,17 +290,15 @@ while true; do
     esac
 done
 
-# Variable to track input file for HTTPX
 HTTPX_INPUT_FILE="$FINAL_OUTPUT_SUBDOMAINS"
 # ------------------------------------------------------------------------------------------------------------------
 # Naabu
 # ------------------------------------------------------------------------------------------------------------------
-# naabu -l 20260923_test1/recon/subdomains/all-subdomains_test1.txt -tp full -nmap-cli 'nmap -sS -sV --version-all' -o naabu-nmap-report-subdomains.txt -c 50
-# oppure senza nmap
-# naabu -l 20260923_test1/recon/subdomains/all-subdomains_test1.txt -tp full -o naabu-nmap-report-subdomains.txt -c 50
+# naabu -l <file-lista-sottodomini.txt> -tp full -nmap-cli 'nmap -sS -sV --version-all' -o naabu-nmap-report-subdomains.txt -c 50
+# oppure senza nmap:
+# naabu -l <file-lista-sottodomini.txt> -tp full -o naabu-nmap-report-subdomains.txt -c 50
 
-
-## TODO: IMPLEMENTARE ANCHE NMAP CON Naabu (per ora ok cosi)
+## TODO: IMPLEMENTARE NMAP CON Naabu (per ora ok cosi)
 if [ "$RUN_NAABU" = true ]; then
     DIR_TARGET_PORTS="${DATA}_${CLIENTE}/recon/port-scanning"
     FINAL_OUTPUT_PORTS="$DIR_TARGET_PORTS/open-ports_${CLIENTE}.txt"
@@ -318,7 +310,6 @@ if [ "$RUN_NAABU" = true ]; then
 
     echo "[*] Launching port scanning tool..."
 
-    # Esecuzione in background
     naabu -l "$FINAL_OUTPUT_SUBDOMAINS" -tp full -o "$FINAL_OUTPUT_PORTS" -c 50 > /dev/null 2>&1 &
     PID_NAABU=$!
 
@@ -337,8 +328,6 @@ fi
 # ------------------------------------------------------------------------------------------------------------------
 # Probing HTTP
 # ------------------------------------------------------------------------------------------------------------------
-#httpx-toolkit -l "$FINAL_OUTPUT_PORTS" -sc -cl -ct -title -cdn -ip -td -favicon > "$FINAL_OUTPUT_HTTP_PROBING"
-
 DIR_TARGET_HTTP_PROBING="${DATA}_${CLIENTE}/recon/http-probing"
 FINAL_OUTPUT_HTTP_PROBING="$DIR_TARGET_HTTP_PROBING/http-probing_${CLIENTE}.txt"
 
@@ -349,7 +338,6 @@ fi
 
 echo "[*] Launching HTTP probing tool..."
 
-# Esecuzione in background diretta su file di output
 # -status-code -content-length -content-type -title -cdn -ip -tech-detect
 httpx-toolkit -l "$HTTPX_INPUT_FILE" -sc -cl -ct -title -cdn -ip -td -favicon -o "$FINAL_OUTPUT_HTTP_PROBING" > /dev/null 2>&1 &
 PID_HTTPX=$!
@@ -357,27 +345,25 @@ PID_HTTPX=$!
 show_spinner $PID_HTTPX "HTTP probing in progress..."
 
 echo -e "${GREEN}[+] HTTP probing completed successfully.${NC}"
-echo -e "${CYAN}[+] Probing output saved to: $FINAL_OUTPUT_HTTP_PROBING${NC}"
+echo -e "${CYAN}[+] Probing output saved to: $FINAL_OUTPUT_HTTP_PROBING${NC}\n"
 
 # Organizzazione in base agli status-code
 if [ -s "$FINAL_OUTPUT_HTTP_PROBING" ]; then
     echo "[*] Sorting results into status code directories..."
 
-    # Estrae il contenuto della PRIMA parentesi quadra ($2 spezzando su '[')
     STATUS_CODES=$(awk -F'[' '{print $2}' "$FINAL_OUTPUT_HTTP_PROBING" | awk -F']' '{print $1}' | grep -E '^[0-9]{3}$' | sort -u)
 
     for code in $STATUS_CODES; do
         CODE_DIR="$DIR_TARGET_HTTP_PROBING/$code"
         mkdir -p "$CODE_DIR"
         
-        # Isola solo le righe dove lo status code si trova nella PRIMA parentesi quadra
         awk -F'[' -v c="$code]" '$2 ~ "^"c' "$FINAL_OUTPUT_HTTP_PROBING" > "$CODE_DIR/${code}_hosts.txt"
     done
 
     echo -e "[+] Status code sorting completed.\n"
 fi
 
+echo -e "${GREEN}[+] Execution finished.\n${NC}"
 
 
-#TODO: sanificare input primo argomento perchè se fornisco "test 1!!!!" mi scrive "test1clearclear"
-#TODO: implementare funzionalità OUTOFSCOPE.
+#TODO: implementare funzionalita' OUTOFSCOPE.
