@@ -13,6 +13,7 @@ L'obiettivo dello script è eliminare la frammentazione tipica della fase di ric
 - [Installazione](#installazione)
 - [Usage](#️usage)
 - [Struttura del Workspace Generato](#struttura-del-workspace-generato)
+- [Future Features](#future-features)
 - [Autore](#autore)
 
 ## Caratteristiche principali
@@ -66,17 +67,32 @@ Se non viene fornita una wordlist tramite argomento, lo script ricerca automatic
 
 
 ### 4. Verifica le dipendenze con un solo comando
-Copia ed esegui questo comando nel terminale per effetturare un controllo completo su tutti i tool e utility richieste dallo script:
+Copia ed esegui questo comando nel terminale per effettuare un controllo completo su tutti i tool, utility e altre dipendenze richieste dallo script:
 
 ```bash
-{ echo ""; [ "${BASH_VERSINFO[0]}" -ge 4 ] && printf "%-16s \033[0;32m[OK]\033[0m (v%s)\n" "bash (>= 4.2):" "${BASH_VERSION%%-*}" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "bash (>= 4.2):"; for cmd in subfinder findomain assetfinder resolvalid puredns shuffledns naabu curl; do command -v "$cmd" >/dev/null 2>&1 && printf "%-16s \033[0;32m[OK]\033[0m\n" "$cmd:" || printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "$cmd:"; done; if command -v httpx-toolkit >/dev/null 2>&1; then printf "%-16s \033[0;32m[OK]\033[0m (httpx-toolkit)\n" "httpx:"; elif command -v httpx >/dev/null 2>&1; then printf "%-16s \033[0;32m[OK]\033[0m (httpx)\n" "httpx:"; else printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "httpx:"; fi; { [ -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f /usr/share/wordlists/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f "$HOME/seclists/Discovery/DNS/subdomains-top1million-110000.txt" ]; } && printf "%-16s \033[0;32m[OK]\033[0m\n" "wordlist:" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "wordlist:"; }
+{ echo ""; [ "${BASH_VERSINFO[0]}" -ge 4 ] && printf "%-16s \033[0;32m[OK]\033[0m (v%s)\n" "bash (>= 4.2):" "${BASH_VERSION%%-*}" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "bash (>= 4.2):"; for cmd in subfinder findomain assetfinder amass resolvalid massdns puredns shuffledns naabu curl; do command -v "$cmd" >/dev/null 2>&1 && printf "%-16s \033[0;32m[OK]\033[0m\n" "$cmd:" || printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "$cmd:"; done; if command -v httpx-toolkit >/dev/null 2>&1; then printf "%-16s \033[0;32m[OK]\033[0m (httpx-toolkit)\n" "httpx:"; elif command -v httpx >/dev/null 2>&1; then printf "%-16s \033[0;32m[OK]\033[0m (httpx)\n" "httpx:"; else printf "%-16s \033[0;31m[NOT INSTALLED]\033[0m\n" "httpx:"; fi; { [ -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f /usr/share/wordlists/seclists/Discovery/DNS/subdomains-top1million-110000.txt ] || [ -f "$HOME/seclists/Discovery/DNS/subdomains-top1million-110000.txt" ]; } && printf "%-16s \033[0;32m[OK]\033[0m\n" "wordlist:" || printf "%-16s \033[0;31m[NOT FOUND]\033[0m\n" "wordlist:"; }
 ```
+
+### EXTRA: Installa su Kali Linux le dipendenze con un solo comando
+1. Aggiorna l'ambiente Kali Linux:
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+2. Installa le dipendenze copiando e incollando il seguente comando nel terminale:
+
+```bash
+{ sudo apt install -y git curl build-essential make gcc golang-go subfinder findomain assetfinder naabu httpx-toolkit && [ -d /usr/share/seclists ] || sudo git clone --depth 1 https://github.com/danielmiessler/SecLists.git /usr/share/seclists && [ -d /tmp/massdns ] || git clone https://github.com/blechschmidt/massdns.git /tmp/massdns && make -C /tmp/massdns && sudo cp /tmp/massdns/bin/massdns /usr/local/bin/ && rm -rf /tmp/massdns && export GOSUMDB=off && go install -v github.com/mmarting/resolvalid@latest && go install -v github.com/d3mondev/puredns/v2@latest && go install -v github.com/projectdiscovery/shuffledns/cmd/shuffledns@latest && go install -v github.com/owasp-amass/amass/v4/cmd/amass@latest && sudo cp ~/go/bin/* /usr/local/bin/; }
+```
+
+**NOTA:** potrebbe dar problemi l'installazione dei tool come puredns e shuffledns, restituendo un errore e abortendo il processo; nella maggior parte dei casi, rieseguire semplicemente il comando.
+
+Se l'operazione viene eseguita con successo, ricontrolla se sono presenti le dipendenze con il comando nello step 4. 
 
 ## Installazione
 
 1. Clona il repository o scarica lo script sul tuo sistema:
    ```bash
-   git clone [https://github.com/tuo-username/subdomain-enum.git](https://github.com/tuo-username/reccoon.git)
+   git clone [https://github.com/tuo-username/reccoon.git](https://github.com/tuo-username/reccoon.git)
    cd reccoon
     ```
 2. Rendi lo script eseguibile
@@ -147,6 +163,9 @@ Di seguito viene mostrata un'esecuzione dello script sul target [pentest-ground]
 
 
 ![Reccoon example Preview](img/example-reccoon.png)
+
+## Future Features
+- **Out-of-Scope Subdomains** `[IN PROGRESS]`: permettere all'utente di definire ed escludere sottodomini out-of-scope durante l'esecuzione dello script di ricognizione.
 
 ## Autore
 - **GitHub:** [@0x003b0](https://github.com/0x003b0)
