@@ -1,4 +1,9 @@
 # RECCOON
+
+![Security Tool](https://img.shields.io/badge/Purpose-Reconnaissance-red)
+![Field](https://img.shields.io/badge/Field-Cybersecurity-black)
+![Status](https://img.shields.io/badge/Status-In%20Progress-yellow)
+
 **RECCOON** è uno script di **Reconnaissance** sviluppato in Bash, progettato per automatizzare e velocizzare le fasi iniziali di un'attività di Penetration Testing. 
 
 L'obiettivo dello script è eliminare la frammentazione tipica della fase di ricognizione: orchestra un'intera suite di tool open source in un'unica pipeline esecutiva, riducendo gli interventi manuali e organizzando la raccolta delle informazioni in uno workspace pulito e ordinato.
