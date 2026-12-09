@@ -89,7 +89,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ -n "$IFACE" ] && command -v tc >/dev/null 2>&1; then
-    echo "[*] Applying network rate limit on $IFACE (1.5 Mbit/s) to prevent traffic congestion...."
+    echo -e "[*] Applying network rate limit on $IFACE (1.5 Mbit/s) to prevent traffic congestion...\n"
     sudo tc qdisc replace dev "$IFACE" root tbf rate 1500kbit burst 32kbit latency 400ms 2>/dev/null
 fi
 # ---------------------------------------------------------------------------------------------------------------------------------------
