@@ -10,17 +10,6 @@ Designed to delete manual recon fragmentation, it chains together a comprehensiv
 
 ![Subdomain Enumeration Preview](img/reccoon.png)
 
-
-## 📌 Table of Contents
-
-- [Caratteristiche principali](#caratteristiche-principali)
-- [Prerequisiti](#prerequisiti)
-- [Installazione](#installazione)
-- [Usage](#️usage)
-- [Struttura del Workspace Generato](#struttura-del-workspace-generato)
-- [Future Features](#future-features)
-- [Autore](#autore)
-
 ## 📌 Table of Contents
 
 - [Key Features](#key-features)
@@ -104,18 +93,17 @@ sudo apt update && sudo apt upgrade -y
 
 Once the installation succeeds, re-verify the dependencies using the command in Step 4.
 
-## Installazione
+## Installation
 
-1. Clona il repository o scarica lo script sul tuo sistema:
+1. Clone the repository:
    ```bash
-   git clone [https://github.com/tuo-username/reccoon.git](https://github.com/tuo-username/reccoon.git)
-   cd reccoon
+   git clone [https://github.com/your-username/reccoon.git](https://github.com/tuo-username/reccoon.git)
     ```
-2. Rendi lo script eseguibile
+2. Make the script executable:
    ```bash
    chmod +x reccoon.sh
    ```
-3. (Opzionale) Sposta lo script nel PATH di sistema per invocarlo da qualsiasi directory
+3. (Optional) Move the script to your system PATH to run it from any directory:
     ```bash
     sudo mv reccoon.sh /usr/local/bin/reccoon
     ```
@@ -126,27 +114,27 @@ Once the installation succeeds, re-verify the dependencies using the command in 
 ./reccoon.sh "<company-name>" <domain-target> [wordlist]
 ```
 
-### Parametri
+### Parameters
 
-| Parametro | Obbligatorio | Descrizione |
+| Parameter | Required | Description |
 | :--- | :---: | :--- |
-| `<company-name>` | **Sì** | Nome del target. Verrà convertito in minuscolo ed utilizzato per la creazione della cartella. |
-| `<domain-target>` | **Sì** | Dominio da analizzare (es: `example.com`). |
-| `[wordlist]` | No | Percorso della wordlist per la fase di enumerazione attiva. |
+| `<company-name>` | **Yes** | Target name. Automatically converted to lowercase and used to generate the output directory. |
+| `<domain-target>` | **Yes** | Target domain to scan (e.g., `example.com`). |
+| `[wordlist]` | No | Path to the custom wordlist for the active enumeration phase. |
 
-### Esempi d'uso:
-Esecuzione base con wordlist di default:
+### Usage Examples
+Basic run with the default wordlist:
 ```bash
 ./reccoon.sh "example test" example.com
 ``` 
-Esecuzione con wordlist personalizzata:
+Run with a custom wordlist:
 ```bash
 ./reccoon.sh "example test" example.com /usr/share/wordlists/user-wordlist.txt
 ```
 
-## Struttura del Workspace Generato
+## Output Workspace Structure
 
-Lo script crea una root directory con formato `AAAAMMGG_<company-name>`. All'interno vengono organizzati gli output come segue:
+The script creates a root directory formatted as `YYYYMMDD_<company-name>`, organizing all output as follows:
 
 ```bash
 YYYYMMDD_<company-name>/
@@ -174,14 +162,16 @@ YYYYMMDD_<company-name>/
             └── 📄 <status-code>_hosts.txt
 ```
 
-### Esempio:
-Di seguito viene mostrata un'esecuzione dello script sul target [pentest-ground](https://pentest-ground.com/) (ambiente creato appositamente per svolgere attività di penetration testing autorizzate):
+
+### Example
+
+The following demonstrates a sample run against [pentest-ground](https://pentest-ground.com/) (an environment purpose-built for authorized penetration testing):
 
 
 ![Reccoon example Preview](img/example-reccoon.png)
 
-## Future Features
-- **Out-of-Scope Subdomains** `[IN PROGRESS]`: permettere all'utente di definire ed escludere sottodomini out-of-scope durante l'esecuzione dello script di ricognizione.
+## Roadmap
+- **Out-of-Scope Subdomains** `[IN PROGRESS]`: Allow users to define and exclude out-of-scope subdomains during a reconnaissance run.
 
-## Autore
+## Author
 - **GitHub:** [@0x003b0](https://github.com/0x003b0)
