@@ -197,4 +197,10 @@ graph TD;
     K --> M[Organize by HTTP Status];
     L --> M;
     M --> N[Reconnaissance Complete];
+
+    style A fill:#2e7d32,color:#fff
+    style N fill:#2e7d32,color:#fff
+    style H fill:#1565c0,color:#fff
+    style J fill:#1565c0,color:#fff
+    style C fill:#1565c0,color:#fff
 ```
