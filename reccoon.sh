@@ -50,7 +50,7 @@ if [ -n "$3" ]; then
         exit 1
     fi
 else
-    # Ricerca della wordlist di default
+    # Search for the default wordlist
     WORDLIST=""
     POSSIBLE_PATHS=(
         "/usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt"
@@ -71,13 +71,13 @@ else
     fi
 fi
 
-# Creazione workspace
+# Create the output workspace
 if ! mkdir -p "$DIR_TARGET"; then
     echo -e "${RED}[-] Error: Failed to create directory $DIR_TARGET${NC}" >&2
     exit 1
 fi
 
-# --- PROTEZIONE ROUTER DOMESTICI / UFFICIO ---------------------------------------------------------------------------------------------
+# --- NETWOTK RATE LIMIT ---------------------------------------------------------------------------------------------------------------
 IFACE=$(ip route | grep default | awk '{print $5}' | head -n1)
 
 cleanup() {
@@ -85,7 +85,7 @@ cleanup() {
         sudo tc qdisc del dev "$IFACE" root 2>/dev/null
     fi
 }
-# Esegue cleanup automaticamente quando lo script finisce o viene interrotto (Ctrl+C)
+
 trap cleanup EXIT
 
 if [ -n "$IFACE" ] && command -v tc >/dev/null 2>&1; then
@@ -231,7 +231,7 @@ PID_ASSETFINDER=$!
 show_spinner $PID_SUBFINDER $PID_FINDOMAIN $PID_ASSETFINDER "Passive enumeration in progress..."
 echo -e "${GREEN}[+] Passive enumeration completed successfully.${NC}"
 
-# 6. Prepara i Resolvers per l'active enumeration
+# Prepare DNS resolvers for active enumeration
 echo "[*] Fetching and validating DNS resolvers..."
 RESOLVERS_RAW="$DIR_TARGET/resolvers-raw.txt"
 RESOLVERS_VALID="$DIR_TARGET/resolvers.txt"
@@ -246,7 +246,7 @@ PID_RESOLVERS=$!
 show_spinner $PID_RESOLVERS "Fetching and validating DNS resolvers in progress..."
 
 # ------------------------------------------------------------------------------------------------------------------
-# Active enumeration (eseguita solo se i resolvers esistono)
+# Active enumeration (will be execute only if the resolvers file exists)
 # ------------------------------------------------------------------------------------------------------------------
 if [ -s "$RESOLVERS_VALID" ]; then
     echo "[+] Resolvers ready."
@@ -265,7 +265,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------------------------------------------
-# Merge e deduplicazione dei dati raccolti in un unico file
+# Merge and deduplicate collected data into a single file
 # ------------------------------------------------------------------------------------------------------------------
 echo "[*] Merging and cleaning subdomains..."
 
@@ -273,7 +273,7 @@ FINAL_OUTPUT_SUBDOMAINS="$DIR_TARGET/all-subdomains_${CLIENTE}.txt"
 cat "$DIR_TARGET"/*-report.txt 2>/dev/null | sort -u > "$FINAL_OUTPUT_SUBDOMAINS"
 TOTAL_SUBS=$(wc -l < "$FINAL_OUTPUT_SUBDOMAINS")
 
-# Spostamento dei singoli file prodotti dai tool in "sources"
+# Move individual tool output files to "sources" directory
 DIR_SOURCES="$DIR_TARGET/sources"
 mkdir -p "$DIR_SOURCES"
 mv "$DIR_TARGET"/*-report.txt "$DIR_SOURCES/" 2>/dev/null
@@ -283,9 +283,9 @@ echo -e "${CYAN}[+] Subdomains output saved to: $FINAL_OUTPUT_SUBDOMAINS${NC}"
 echo "[+] Total subdomains identified: $TOTAL_SUBS"
 
 # ------------------------------------------------------------------------------------------------------------------
-# Richiede all'utente se vuole effettuare la scansione delle porte sui sottodimini trovati:
-# - Si --> esegue naabu --> esegue httpx
-# - No --> esegue httpx
+# Prompt the user to run port scanning on discovered subdomains:
+# - Yes --> run naabu --> run httpx
+# - No  --> run httpx
 # ------------------------------------------------------------------------------------------------------------------
 echo ""
 while true; do
@@ -311,11 +311,10 @@ HTTPX_INPUT_FILE="$FINAL_OUTPUT_SUBDOMAINS"
 # ------------------------------------------------------------------------------------------------------------------
 # Naabu
 # ------------------------------------------------------------------------------------------------------------------
-# naabu -l <file-lista-sottodomini.txt> -tp full -nmap-cli 'nmap -sS -sV --version-all' -o naabu-nmap-report-subdomains.txt -c 50
-# oppure senza nmap:
-# naabu -l <file-lista-sottodomini.txt> -tp full -o naabu-nmap-report-subdomains.txt -c 50
+# naabu -l <subdomains-list.txt> -tp full -nmap-cli 'nmap -sS -sV --version-all' -o naabu-nmap-report-subdomains.txt -c 50
+# or without nmap:
+# naabu -l <subdomains-list.txt> -tp full -o naabu-nmap-report-subdomains.txt -c 50
 
-## TODO: IMPLEMENTARE NMAP CON Naabu (per ora ok cosi)
 if [ "$RUN_NAABU" = true ]; then
     DIR_TARGET_PORTS="${DATA}_${CLIENTE}/recon/port-scanning"
     FINAL_OUTPUT_PORTS="$DIR_TARGET_PORTS/open-ports_${CLIENTE}.txt"
@@ -335,7 +334,7 @@ if [ "$RUN_NAABU" = true ]; then
     echo -e "${GREEN}[+] Port scanning completed successfully.${NC}"
     echo -e "${CYAN}[+] Ports output saved to: $FINAL_OUTPUT_PORTS${NC}\n"
 
-    # Se Naabu ha trovato delle porte ed il file non e' vuoto, usa questo come input per HTTPX
+    # If Naabu discovered open ports and the output file is not empty, use it as input for httpx
     if [ -s "$FINAL_OUTPUT_PORTS" ]; then
         HTTPX_INPUT_FILE="$FINAL_OUTPUT_PORTS"
     else
@@ -364,7 +363,7 @@ show_spinner $PID_HTTPX "HTTP probing in progress..."
 echo -e "${GREEN}[+] HTTP probing completed successfully.${NC}"
 echo -e "${CYAN}[+] Probing output saved to: $FINAL_OUTPUT_HTTP_PROBING${NC}\n"
 
-# Organizzazione in base agli status-code
+# Organize output by HTTP status code
 if [ -s "$FINAL_OUTPUT_HTTP_PROBING" ]; then
     echo "[*] Sorting results into status code directories..."
 
@@ -383,4 +382,4 @@ fi
 echo -e "${GREEN}[+] Execution finished.\n${NC}"
 
 
-#TODO: implementare funzionalita' OUTOFSCOPE.
+# TODO: Implement out-of-scope subdomains filtering
