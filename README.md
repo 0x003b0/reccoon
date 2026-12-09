@@ -18,6 +18,7 @@ Designed to delete manual recon fragmentation, it chains together a comprehensiv
 - [Usage](#usage)
 - [Output Workspace Structure](#output-workspace-structure)
 - [Roadmap](#roadmap)
+- [Workflow](#workflow)
 - [Author](#author)
 
 
@@ -174,9 +175,6 @@ The following demonstrates a sample run against [pentest-ground](https://pentest
 ## Roadmap
 - **Out-of-Scope Subdomains** `[IN PROGRESS]`: Allow users to define and exclude out-of-scope subdomains during a reconnaissance run.
 
-## Author
-- **GitHub:** [@0x003b0](https://github.com/0x003b0)
-
 ## Workflow
 
 ```mermaid
@@ -204,3 +202,6 @@ graph TD;
     style J fill:#1565c0,color:#fff
     style C fill:#1565c0,color:#fff
 ```
+
+## Author
+- **GitHub:** [@0x003b0](https://github.com/0x003b0)
