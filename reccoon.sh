@@ -41,7 +41,7 @@ if [ -d "$BASE_DIR" ]; then
     exit 1
 fi
 
-# Gestione e verifica della wordlist (custom o default)
+# Wordlist Handling & Verification (Custom or Default)
 if [ -n "$3" ]; then
     if [ -f "$3" ]; then
         WORDLIST="$3"
