@@ -6,7 +6,7 @@
 
 **RECCOON** is a Bash reconnaissance script built to automate and accelerate the initial stages of a penetration test.
 
-Designed to delete manual recon fragmentation, it chains together a comprehensive suite of open-source tools into a single automated pipeline—cutting down on manual tasks and outputting all gathered data into a clean, structured workspace.
+Designed to delete manual recon fragmentation, it chains together a comprehensive suite of open-source tools into a single automated pipeline-cutting down on manual tasks and outputting all gathered data into a clean, structured workspace.
 
 ![Subdomain Enumeration Preview](img/reccoon.png)
 
