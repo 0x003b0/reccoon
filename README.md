@@ -20,6 +20,7 @@ Designed to delete manual recon fragmentation, it chains together a comprehensiv
 - [Roadmap](#roadmap)
 - [Author](#author)
 
+
 ## Key Features
 
 - **Passive Enumeration:** Concurrent execution of `subfinder`, `findomain`, and `assetfinder`.
@@ -175,3 +176,118 @@ The following demonstrates a sample run against [pentest-ground](https://pentest
 
 ## Author
 - **GitHub:** [@0x003b0](https://github.com/0x003b0)
+
+## Workflow
+
+```text
+                    +----------------------+
+                    |        START         |
+                    | ./reccoon.sh         |
+                    | company domain       |
+                    | [wordlist]           |
+                    +----------+-----------+
+                               |
+                               v
+                    +----------------------+
+                    |    Workspace Setup   |
+                    | YYYYMMDD_company     |
+                    +----------+-----------+
+                               |
+                               v
+                    +----------------------+
+                    | Custom Wordlist      |
+                    | Provided?            |
+                    +----------+-----------+
+                         /           \
+                       YES            NO
+                        |              |
+                        v              v
+                 +-------------+  +-------------+
+                 | Load Custom |  |   Default   |
+                 |  Wordlist   |  |  Wordlist   |
+                 +------+------+  +------+------+
+                        |                |
+                        +--------+-------+
+                                 |
+                                 v
+                    +----------------------+
+                    | Passive & Active     |
+                    | Subdomain Enumeration|
+                    +----------+-----------+
+                               |
+                               v
+                    +----------------------+
+                    | Move Raw Tool Output |
+                    | to /sources          |
+                    +----------+-----------+
+                               |
+                               v
+                    +----------------------+
+                    | Run Naabu Scan?      |
+                    +----------+-----------+
+                         /           \
+                       YES            NO
+                        |              |
+                        v              |
+                 +-------------+       |
+                 | Run Naabu   |       |
+                 | Port Scan   |       |
+                 +------+------+       |
+                        |              |
+                        v              |
+                 +-------------+       |
+                 | Open Ports? |       |
+                 +------+------+       |
+                    /       \          |
+                  YES        NO        |
+                   |          |        |
+                   v          |        |
+             +-----------+    |        |
+             | Run httpx |    |        |
+             | on Ports  |    |        |
+             +-----+-----+    |        |
+                   |          |        |
+                   |          +--------+
+                   |               |
+                   |               v
+                   |       +---------------+
+                   |       | Run httpx on  |
+                   |       | Subdomains    |
+                   |       +-------+-------+
+                   |               |
+                   +-------+-------+
+                           |
+                           v
+                +----------------------+
+                | Organize Output by   |
+                | HTTP Status Code     |
+                +----------+-----------+
+                           |
+                           v
+                +----------------------+
+                | RECONNAISSANCE        |
+                | COMPLETE              |
+                +----------------------+ 
+```
+
+## Workflow
+
+```mermaid
+graph TD;
+    A[Start] --> B[Workspace Setup];
+    B --> C{Custom Wordlist};
+    C -->|Yes| D[Load Custom Wordlist];
+    C -->|No| E[Load Default Wordlist];
+    D --> F[Subdomain Enumeration];
+    E --> F;
+    F --> G[Move Outputs to Sources];
+    G --> H{Run Naabu};
+    H -->|Yes| I[Run Port Scan];
+    H -->|No| L[HTTP Probing];
+    I --> J{Open Ports Found};
+    J -->|Yes| K[HTTP Probing on Open Ports];
+    J -->|No| L;
+    K --> M[Organize by HTTP Status];
+    L --> M;
+    M --> N[Reconnaissance Complete];
+```
