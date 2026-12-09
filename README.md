@@ -198,9 +198,11 @@ graph TD;
 
     style A fill:#2e7d32,color:#fff
     style N fill:#2e7d32,color:#fff
-    style H fill:#1565c0,color:#fff
-    style J fill:#1565c0,color:#fff
-    style C fill:#1565c0,color:#fff
+    style I fill:#1565c0,color:#fff
+    style F fill:#1565c0,color:#fff
+    style B fill:#1565c0,color:#fff
+    style K fill:#1565c0,color:#fff
+    style L fill:#1565c0,color:#fff
 ```
 
 ## Author
