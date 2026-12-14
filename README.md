@@ -31,6 +31,9 @@ Designed to delete manual recon fragmentation, it chains together a comprehensiv
 - **HTTP Probing & Tech Fingerprinting:** Probes targets with `httpx`/`httpx-toolkit` to extract status codes, content lengths, content types, page titles, IP addresses, favicon hashes, and underlying tech stacks.
 - **Status Code Parsing & Categorization:** Isolates and sorts live hosts into dedicated subdirectories based on HTTP status (e.g., `/200`, `/301`, `/403`, `/404`).
 - **Deduplication & Structured Workspace:** Strips duplicate records and organizes all output into a clean, timestamped, target-specific directory.
+- **Granular Out-of-Scope (OOS) Filtering:** Exclude unwanted targets before they reach active bruteforcing or port/HTTP probing, supporting multiple simultaneous rules:
+  - **Exact Subdomain (`-oos`):** Blocks a specific subdomain and any nested children (e.g., `dev.example.com` and `*.dev.example.com`).
+  - **Keyword Matching (`-oos-keyword`):** Strips any subdomain or wordlist entry containing a specific keyword (e.g., `*staging*`).
 
 
 > [!NOTE]
@@ -113,7 +116,7 @@ Once the installation succeeds, re-verify the dependencies using the command in 
 ## Usage
 
 ```bash
-./reccoon.sh "<company-name>" <domain-target> [wordlist]
+./reccoon.sh "<company-name>" <domain-target> [wordlist] [options]
 ```
 
 ### Parameters
@@ -123,16 +126,15 @@ Once the installation succeeds, re-verify the dependencies using the command in 
 | `<company-name>` | **Yes** | Target name. Automatically converted to lowercase and used to generate the output directory. |
 | `<domain-target>` | **Yes** | Target domain to scan (e.g., `example.com`). |
 | `[wordlist]` | No | Path to the custom wordlist for the active enumeration phase. |
+`[options]` | No | Optional flags to filter out-of-scope targets or display the help menu (see below). |
 
-### Usage Examples
-Basic run with the default wordlist:
-```bash
-./reccoon.sh "example test" example.com
-``` 
-Run with a custom wordlist:
-```bash
-./reccoon.sh "example test" example.com /usr/share/wordlists/user-wordlist.txt
-```
+### Options
+
+| Flag | Argument | Description |
+| :--- | :---: | :--- |
+| `-oos`, `-oos-exact` | `<subdomain>` | Excludes an exact subdomain and its children (e.g., `sub.example.com` and `*.sub.example.com`). |
+| `-oos-keyword`, `-oos-kw` | `<keyword>` | Excludes any subdomain containing the specified keyword (e.g., `*keyword*.example.com`). |
+| `-h`, `--h`, `-help`, `--help` | — | Displays the help menu and usage examples. |
 
 ## Output Workspace Structure
 
