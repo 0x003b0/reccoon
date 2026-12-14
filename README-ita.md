@@ -30,6 +30,9 @@ L'obiettivo dello script è eliminare la frammentazione tipica della fase di ric
 - **HTTP Probing & Tech Fingerprinting:** Interrogazione con `httpx`/`httpx-toolkit` per l'estrazione di Status Code, Content-Length, Content-Type, Page Title, indirizzi IP, Favicon hash e rilevamento dello stack tecnologico.
 - **Parsing e Categorizzazione degli Status Code:** Isolamento e smistamento degli host in sotto-directory dedicate (es. `/200`, `/301`, `/403`, `/404`).
 - **Deduplicazione e Workspace Organizzato:** Eliminazione dei record duplicati e archiviazione strutturata all'interno di una directory dedicata con data e nome del target.
+- **Filtro Out-of-Scope (OOS) Granulare:** Esclude i target non desiderati prima che raggiungano le fasi di bruteforcing attivo o di scansione porte/HTTP, supportando più regole contemporaneamente:
+  - **Sottodominio Esatto (`-oos`):** Blocca un sottodominio specifico e tutti i suoi eventuali sottodomini annidati (es. `dev.example.com` e `*.dev.example.com`).
+  - **Corrispondenza per Parola Chiave (`-oos-keyword`):** Rimuove qualsiasi sottodominio o voce della wordlist che contenga una determinata parola chiave (es. `*staging*`).
 
 > [!NOTE]
 > #### Cos'è un Resolver DNS?
@@ -112,7 +115,7 @@ Se l'operazione viene eseguita con successo, ricontrolla se sono presenti le dip
 ## Usage
 
 ```bash
-./reccoon.sh "<company-name>" <domain-target> [wordlist]
+./reccoon.sh "<company-name>" <domain-target> [wordlist] [options]
 ```
 
 ### Parametri
@@ -122,16 +125,15 @@ Se l'operazione viene eseguita con successo, ricontrolla se sono presenti le dip
 | `<company-name>` | **Sì** | Nome del target. Verrà convertito in minuscolo ed utilizzato per la creazione della cartella. |
 | `<domain-target>` | **Sì** | Dominio da analizzare (es: `example.com`). |
 | `[wordlist]` | No | Percorso della wordlist per la fase di enumerazione attiva. |
+| `[options]` | No | Flag opzionali per filtrare i target out-of-scope o mostrare il menu di aiuto (vedi sotto). |
 
-### Esempi d'uso:
-Esecuzione base con wordlist di default:
-```bash
-./reccoon.sh "example test" example.com
-``` 
-Esecuzione con wordlist personalizzata:
-```bash
-./reccoon.sh "example test" example.com /usr/share/wordlists/user-wordlist.txt
-```
+### Opzioni
+
+| Flag | Argomento | Descrizione |
+| :--- | :---: | :--- |
+| `-oos`, `-oos-exact` | `<subdomain>` | Esclude un sottodominio esatto e i suoi sottodomini annidati (es. `sub.example.com` e `*.sub.example.com`). |
+| `-oos-keyword`, `-oos-kw` | `<keyword>` | Esclude qualsiasi sottodominio che contenga la parola chiave specificata (es. `*keyword*.example.com`). |
+| `-h`, `--h`, `-help`, `--help` | — | Mostra il menu di aiuto e gli esempi di utilizzo. |
 
 ## Struttura del Workspace Generato
 
