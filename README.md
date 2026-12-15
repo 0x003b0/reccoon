@@ -116,17 +116,17 @@ Once the installation succeeds, re-verify the dependencies using the command in 
 ## Usage
 
 ```bash
-./reccoon.sh "<company-name>" <domain-target> [wordlist] [options]
+./reccoon.sh -name "<company-name>" -d <target-domain> [-w <wordlist>] [options]
 ```
 
 ### Parameters
 
-| Parameter | Required | Description |
-| :--- | :---: | :--- |
-| `<company-name>` | **Yes** | Target name. Automatically converted to lowercase and used to generate the output directory. |
-| `<domain-target>` | **Yes** | Target domain to scan (e.g., `example.com`). |
-| `[wordlist]` | No | Path to the custom wordlist for the active enumeration phase. |
-`[options]` | No | Optional flags to filter out-of-scope targets or display the help menu (see below). |
+| Flag | Argument | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `-n`, `-name`, `--name` | `<company-name>` | **Yes** | Target or company name. Automatically converted to lowercase and used to generate the output directory. |
+| `-d`, `-domain`, `--domain` | `<target-domain>` | **Yes** | Root target domain to scan (e.g., `example.com`). |
+| `-w`, `-wordlist`, `--wordlist` | `<path>` | No | Path to a custom wordlist for the active enumeration phase. |
+| `[options]` | — | No | Optional flags to filter out-of-scope targets or display the help menu (see below). |
 
 ### Options
 
