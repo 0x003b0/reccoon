@@ -8,7 +8,9 @@
 
 L'obiettivo dello script è eliminare la frammentazione tipica della fase di ricognizione: orchestra un'intera suite di tool open source in un'unica pipeline esecutiva, riducendo gli interventi manuali e organizzando la raccolta delle informazioni in uno workspace pulito e ordinato.
 
-![Subdomain Enumeration Preview](img/reccoon.png)
+<p align="center">
+  <img src="img/reccoon.png" alt="RECCOON CLI Preview" width="750">
+</p>
 
 
 ## 📌 Indice
