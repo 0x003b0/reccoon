@@ -115,17 +115,17 @@ Se l'operazione viene eseguita con successo, ricontrolla se sono presenti le dip
 ## Usage
 
 ```bash
-./reccoon.sh "<company-name>" <domain-target> [wordlist] [options]
+./reccoon.sh -name "<company-name>" -d <target-domain> [-w <wordlist>] [options]
 ```
 
 ### Parametri
 
-| Parametro | Obbligatorio | Descrizione |
-| :--- | :---: | :--- |
-| `<company-name>` | **Sì** | Nome del target. Verrà convertito in minuscolo ed utilizzato per la creazione della cartella. |
-| `<domain-target>` | **Sì** | Dominio da analizzare (es: `example.com`). |
-| `[wordlist]` | No | Percorso della wordlist per la fase di enumerazione attiva. |
-| `[options]` | No | Flag opzionali per filtrare i target out-of-scope o mostrare il menu di aiuto (vedi sotto). |
+| Flag | Argomento | Obbligatorio | Descrizione |
+| :--- | :--- | :---: | :--- |
+| `-n`, `-name`, `--name` | `<company-name>` | **Sì** | Nome del target o dell'azienda. Verrà convertito in minuscolo e utilizzato per la creazione della cartella di output. |
+| `-d`, `-domain`, `--domain` | `<target-domain>` | **Sì** | Dominio radice da analizzare (es. `example.com`). |
+| `-w`, `-wordlist`, `--wordlist` | `<path>` | No | Percorso di una wordlist personalizzata per la fase di enumerazione attiva. |
+| `[options]` | — | No | Flag opzionali per filtrare i target out-of-scope o mostrare il menu di aiuto (vedi sotto). |
 
 ### Opzioni
 
