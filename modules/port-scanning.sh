@@ -18,7 +18,7 @@ if [ "$RUN_NAABU" = true ]; then
 
     echo "[*] Launching port scanning tool..."
 
-    naabu -l "$FINAL_OUTPUT_SUBDOMAINS" -tp full -o "$FINAL_OUTPUT_PORTS" -c 50 > /dev/null 2>&1 &
+    naabu -l "$FINAL_OUTPUT_SUBDOMAINS" -tp full -rate 2100 -retries 1 -exclude-cdn -c 100 -o "$FINAL_OUTPUT_PORTS" > /dev/null 2>&1 &
     PID_NAABU=$!
 
     show_spinner $PID_NAABU "Port scanning in progress..."
