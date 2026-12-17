@@ -174,7 +174,10 @@ YYYYMMDD_<company-name>/
 The following demonstrates a sample run against [pentest-ground](https://pentest-ground.com/) (an environment purpose-built for authorized penetration testing):
 
 
-![Reccoon example Preview](img/example-reccoon.png)
+<p align="center">
+  <img src="img/example-reccoon.png" alt="RECCOON CLI Example">
+</p>
+
 
 ## Workflow
 
