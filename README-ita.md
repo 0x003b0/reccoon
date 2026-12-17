@@ -173,8 +173,6 @@ Di seguito viene mostrata un'esecuzione dello script sul target [pentest-ground]
 
 ![Reccoon example Preview](img/example-reccoon.png)
 
-## Future Features
-- **Out-of-Scope Subdomains** `[IN PROGRESS]`: permettere all'utente di definire ed escludere sottodomini out-of-scope durante l'esecuzione dello script di ricognizione.
 
 ## Autore
 - **GitHub:** [@0x003b0](https://github.com/0x003b0)
