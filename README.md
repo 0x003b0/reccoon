@@ -176,9 +176,6 @@ The following demonstrates a sample run against [pentest-ground](https://pentest
 
 ![Reccoon example Preview](img/example-reccoon.png)
 
-## Roadmap
-- **Out-of-Scope Subdomains** `[IN PROGRESS]`: Allow users to define and exclude out-of-scope subdomains during a reconnaissance run.
-
 ## Workflow
 
 ```mermaid
