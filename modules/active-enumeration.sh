@@ -17,17 +17,26 @@ fi
     
     echo "[*] Launching active subdomain enumeration tools..."
 
-    puredns bruteforce "$ACTIVE_WORDLIST" "$DOMAIN" -r "$RESOLVERS_VALID" -w "$DIR_TARGET/puredns-report.txt" > /dev/null 2>&1 &
+    # 1. Puredns
+    puredns bruteforce "$ACTIVE_WORDLIST" "$DOMAIN" \
+        -r "$RESOLVERS_VALID" \
+        --rate-limit 800 \
+        --rate-limit-trusted 200 \
+        -w "$DIR_TARGET/puredns-report.txt" > /dev/null 2>&1 &
     PID_PUREDNS=$!
+    show_spinner $PID_PUREDNS "Running puredns bruteforce..."
 
-    shuffledns -mode bruteforce -d "$DOMAIN" -w "$ACTIVE_WORDLIST" -r "$RESOLVERS_VALID" -sw -o "$DIR_TARGET/shuffledns-report.txt" > /dev/null 2>&1 &
+    # 2. Shuffledns
+    shuffledns -mode bruteforce -d "$DOMAIN" \
+        -w "$ACTIVE_WORDLIST" \
+        -r "$RESOLVERS_VALID" \
+        -t 100 \
+        -sw -o "$DIR_TARGET/shuffledns-report.txt" > /dev/null 2>&1 &
     PID_SHUFFLEDNS=$!
-
-    show_spinner $PID_PUREDNS $PID_SHUFFLEDNS "Active enumeration in progress..."
+    show_spinner $PID_SHUFFLEDNS "Running shuffledns bruteforce..."
 
     rm -f "$TEMP_WORDLIST"
 
-    # Pulizia finale sui report attivi
     filter_oos_file "$DIR_TARGET/puredns-report.txt"
     filter_oos_file "$DIR_TARGET/shuffledns-report.txt"
 
