@@ -8,7 +8,7 @@ OOS_REGEX_PARTS=()
 OOS_WORDLIST_PARTS=()
 ESCAPED_DOMAIN=$(echo "$DOMAIN" | sed 's/\./\\./g')
 
-# 1. Gestione -oos / -oos-exact (Dominio esatto e suoi sottodomini)
+# 1. Management of -oos / -oos-exact flags
 for item in "${OOS_EXACT_LIST[@]}"; do
     CLEAN_OOS="${item#\*.}"
 
@@ -28,7 +28,7 @@ for item in "${OOS_EXACT_LIST[@]}"; do
     echo -e "${PINK}[+] Out-of-scope single subdomain rule active: ${NC}${CLEAN_OOS} (and *.${CLEAN_OOS})"
 done
 
-# 2. Gestione -oos-keyword / -oos-kw (Qualsiasi sottodominio contenente la keyword)
+# 2. Management of -oos-keyword / -oos-kw (Any subdomain containing the keyword)
 for kw in "${OOS_KEYWORD_LIST[@]}"; do
     CLEAN_KW="${kw#\*.}"
     CLEAN_KW="${CLEAN_KW%.$DOMAIN}"
@@ -45,7 +45,6 @@ for kw in "${OOS_KEYWORD_LIST[@]}"; do
     echo -e "${PINK}[+] Out-of-scope keyword rule active: ${NC}'$CLEAN_KW' (blocking *${CLEAN_KW}*.${DOMAIN})"
 done
 
-# Unisce tutte le regole in un'unica regex separata da |
 OOS_REGEX=$(IFS='|'; echo "${OOS_REGEX_PARTS[*]}")
 OOS_WORDLIST_REGEX=$(IFS='|'; echo "${OOS_WORDLIST_PARTS[*]}")
 
