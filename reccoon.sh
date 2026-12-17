@@ -76,7 +76,6 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Fallback posizionale (mantiene compatibilità con il vecchio stile senza flag)
 [[ -z "$RAW_COMPANY_NAME" && ${#POSITIONAL_ARGS[@]} -ge 1 ]] && RAW_COMPANY_NAME="${POSITIONAL_ARGS[0]}"
 [[ -z "$DOMAIN" && ${#POSITIONAL_ARGS[@]} -ge 2 ]] && DOMAIN="${POSITIONAL_ARGS[1]}"
 [[ -z "$CUSTOM_WORDLIST" && ${#POSITIONAL_ARGS[@]} -ge 3 ]] && CUSTOM_WORDLIST="${POSITIONAL_ARGS[2]}"
@@ -134,8 +133,9 @@ else
     fi
 fi
 
+trap handle_sigint INT TERM
+
 source "$SCRIPT_DIR/modules/generate-workspace.sh"
-source "$SCRIPT_DIR/modules/network.sh"
 source "$SCRIPT_DIR/ui/main-banner.sh"
 source "$SCRIPT_DIR/modules/out-of-scope.sh"
 source "$SCRIPT_DIR/modules/passive-enumeration.sh"
@@ -149,6 +149,8 @@ source "$SCRIPT_DIR/merge-and-sort/merge-raw-output.sh"
 # ------------------------------------------------------------------------------------------------------------------
 
 echo ""
+# Flush any keys pressed during previous steps
+while read -t 0.01 -n 10000 discard 2>/dev/null; do :; done
 while true; do
     read -rp "$(echo -e "${MAGENTA}[?] Do you want to run a port scan on the discovered subdomains? [y/N]: ${NC}")" CHOICE
     case "$CHOICE" in
@@ -157,7 +159,7 @@ while true; do
             echo -e "${GREEN}[+] Port scanning enabled.${NC}\n"
             break
             ;;
-        [nN]|[nN][oO]|"")
+        [nN]|[nN][oO])
             RUN_NAABU=false
             echo -e "${YELLOW}[*] Port scanning skipped.${NC}\n"
             break
@@ -174,5 +176,3 @@ source "$SCRIPT_DIR/modules/port-scanning.sh"
 source "$SCRIPT_DIR/modules/probing-http.sh"
 
 echo -e "${GREEN}[+] Execution finished.\n${NC}"
-
-# TODO: Implement out-of-scope subdomains filtering
