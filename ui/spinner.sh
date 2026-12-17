@@ -31,3 +31,11 @@ show_spinner() {
     done
     printf "\r\033[K"
 }
+
+# Handle Ctrl+C without looping; immediately disable traps and terminate only child processes
+handle_sigint() {
+    trap - INT TERM EXIT
+    echo -e "\n${RED}[!] Scan interrupted by user (Ctrl+C). Exiting...${NC}"
+    pkill -9 -P $$ 2>/dev/null
+    exit 130
+}
