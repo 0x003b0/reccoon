@@ -5,11 +5,9 @@
 # ==============================================================================
 
 echo "[*] Launching passive subdomain enumeration tools..."
+
 subfinder -d "$DOMAIN" -all -o "$DIR_TARGET/subfinder-report.txt" > /dev/null 2>&1 &
 PID_SUBFINDER=$!
-
-#findomain -t "$DOMAIN" --external-subdomains -u "$DIR_TARGET/findomain-report.txt" > /dev/null 2>&1 &
-#PID_FINDOMAIN=$!
 
 (cd "$DIR_TARGET" && findomain -t "$DOMAIN" --external-subdomains -u "findomain-report.txt") > /dev/null 2>&1 &
 PID_FINDOMAIN=$!
@@ -34,7 +32,7 @@ RESOLVERS_VALID="$DIR_TARGET/resolvers.txt"
 
 (
     curl -sSf https://raw.githubusercontent.com/trickest/resolvers/main/resolvers.txt -o "$RESOLVERS_RAW" 2>/dev/null && \
-    resolvalid -f "$RESOLVERS_RAW" -o "$RESOLVERS_VALID" -t 100 > /dev/null 2>&1
+    resolvalid -f "$RESOLVERS_RAW" -o "$RESOLVERS_VALID" -t 80 > /dev/null 2>&1
     rm -f "$RESOLVERS_RAW"
 ) &
 PID_RESOLVERS=$!
